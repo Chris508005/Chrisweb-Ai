@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Chris Web-Dev AI | Gemini 3.5 Flash</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0f1e 0%, #0d1528 100%);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(18, 25, 45, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0b1128 0%, #161d3a 100%);
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #2a3a60;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #eef3ff;
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 .name {
+            background: linear-gradient(135deg, #6b8cce, #a0b8f0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #1a2648;
+            padding: 6px 16px;
+            border-radius: 40px;
+            margin-top: 12px;
+            font-size: 0.8rem;
+            color: #b8ccff;
+        }
+
+        .badge::before {
+            content: "⚡";
+            font-size: 1rem;
+        }
+
+        .messages {
+            height: 55vh;
+            max-height: 450px;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #0b1022;
+        }
+
+        .messages::-webkit-scrollbar {
+            width: 5px;
+        }
+        .messages::-webkit-scrollbar-track {
+            background: #1a2340;
+        }
+        .messages::-webkit-scrollbar-thumb {
+            background: #3e5485;
+            border-radius: 10px;
+        }
+
+        .msg {
+            display: flex;
+            flex-direction: column;
+            max-width: 80%;
+            animation: fadeSlide 0.25s ease;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user { align-self: flex-end; }
+        .bot { align-self: flex-start; }
+
+        .bubble {
+            padding: 12px 18px;
+            border-radius: 24px;
+            line-height: 1.45;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .user .bubble {
+            background: linear-gradient(145deg, #2d447c, #1f3262);
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+
+        .bot .bubble {
+            background: #111a2c;
+            border: 1px solid #253458;
+            color: #eef2ff;
+            border-bottom-left-radius: 6px;
+        }
+
+        .time {
+            font-size: 0.65rem;
+            margin-top: 5px;
+            margin-left: 12px;
+            color: #5e71a2;
+        }
+
+        .typing {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            background: #111a2c;
+            padding: 12px 18px;
+            border-radius: 24px;
+            width: fit-content;
+            border: 1px solid #253458;
+        }
+
+        .typing span {
+            width: 8px;
+            height: 8px;
+            background: #8196cf;
+            border-radius: 50%;
+            animation: bounce 1.2s infinite;
+        }
+        .typing span:nth-child(2) { animation-delay: 0.15s; }
+        .typing span:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+
+        .input-area {
+            background: #0b1123;
+            padding: 1.2rem 1.5rem 1.5rem;
+            border-top: 1px solid #19233f;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        textarea {
+            flex: 1;
+            background: #0e162d;
+            border: 1px solid #293a60;
+            border-radius: 28px;
+            padding: 12px 18px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: #f0f4ff;
+            resize: none;
+            outline: none;
+            max-height: 100px;
+        }
+
+        textarea:focus {
+            border-color: #6a8ad6;
+            box-shadow: 0 0 0 2px rgba(106, 138, 214, 0.2);
+        }
+
+        button {
+            background: #2d447c;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+            font-size: 1.3rem;
+        }
+
+        button:hover:not(:disabled) {
+            background: #4462a5;
+            transform: scale(0.96);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .footer {
+            background: #0a1022;
+            padding: 12px 1.5rem;
+            font-size: 0.7rem;
+            border-top: 1px solid #1b2442;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .footer .credit {
+            color: #6b8cce;
+        }
+
+        .footer .limit {
+            color: #5e71a2;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>
+            <span>💻</span>
+            <span class="name">Chris Web-Dev AI</span>
+        </h1>
+        <div class="badge">Alimenté par Gemini 3.5 Flash</div>
+    </div>
+
+    <div class="messages" id="chatMessages">
+        <div class="msg bot">
+            <div class="bubble">
+                👋 Salut ! Moi c'est <strong>Chris Web-Dev AI</strong>. Pose-moi toutes tes questions !
+            </div>
+            <div class="time">Chris AI · prêt</div>
+        </div>
+    </div>
+
+    <div class="input-area">
+        <div class="input-group">
+            <textarea id="questionInput" rows="1" placeholder="Écris ta question..."></textarea>
+            <button id="sendBtn">➤</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="credit">© Chris Web-Dev AI</div>
+        <div class="limit">⚡ 60 requêtes / jour · Alimenté par Gemini 3.5 Flash</div>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // 🔑 REMPLACEZ "VOTRE_CLE_ICI" PAR VOTRE VRAIE CLÉ API GEMINI
+    // ============================================================
+    const GEMINI_API_KEY = "AIzaSyC8W5NrxEnnBDGv5wFujf32AM09-gbzUQo";
+    // ============================================================
+    
+    const MODEL = "gemini-3.5-flash";
+    
+    let isLoading = false;
+    let requestCount = 0;
+    const MAX_REQUESTS = 60;
+    
+    const chatDiv = document.getElementById('chatMessages');
+    const questionArea = document.getElementById('questionInput');
+    const sendButton = document.getElementById('sendBtn');
+    
+    function loadRequestCount() {
+        const lastDate = localStorage.getItem('requestDate');
+        const today = new Date().toDateString();
+        if (lastDate !== today) {
+            requestCount = 0;
+            localStorage.setItem('requestDate', today);
+            localStorage.setItem('requestCount', 0);
+        } else {
+            requestCount = parseInt(localStorage.getItem('requestCount')) || 0;
+        }
+    }
+    
+    function incrementRequestCount() {
+        requestCount++;
+        localStorage.setItem('requestCount', requestCount);
+    }
+    
+    function addMessage(text, isUser = false) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `msg ${isUser ? 'user' : 'bot'}`;
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.innerText = text;
+        const timeSpan = document.createElement('div');
+        timeSpan.className = 'time';
+        timeSpan.innerText = isUser ? 'Vous' : 'Chris AI';
+        msgDiv.appendChild(bubble);
+        msgDiv.appendChild(timeSpan);
+        chatDiv.appendChild(msgDiv);
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+    }
+    
+    function showTyping() {
+        removeTyping();
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'msg bot';
+        typingDiv.id = 'typingIndicator';
+        const bubbleTyping = document.createElement('div');
+        bubbleTyping.className = 'typing';
+        bubbleTyping.innerHTML = '<span></span><span></span><span></span>';
+        const timeSpan = document.createElement('div');
+        timeSpan.className = 'time';
+        timeSpan.innerText = 'Chris AI écrit...';
+        typingDiv.appendChild(bubbleTyping);
+        typingDiv.appendChild(timeSpan);
+        chatDiv.appendChild(typingDiv);
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+    }
+    
+    function removeTyping() {
+        const el = document.getElementById('typingIndicator');
+        if (el) el.remove();
+    }
+    
+    async function askGemini(question) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+        
+        const payload = {
+            contents: [{ parts: [{ text: question }] }],
+            generationConfig: {
+                temperature: 0.7,
+                maxOutputTokens: 800,
+                topP: 0.95
+            }
+        };
+        
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        
+        if (!response.ok) {
+            let errorDetail = `Erreur ${response.status}`;
+            try {
+                const errData = await response.json();
+                errorDetail = errData.error?.message || JSON.stringify(errData);
+            } catch(e) {}
+            throw new Error(errorDetail);
+        }
+        
+        const data = await response.json();
+        
+        if (!data.candidates?.[0]?.content?.parts?.[0]?.text) {
+            throw new Error("Réponse inattendue");
+        }
+        
+        return data.candidates[0].content.parts[0].text.trim();
+    }
+    
+    async function sendQuestion() {
+        if (isLoading) return;
+        
+        const question = questionArea.value.trim();
+        if (!question) return;
+        
+        if (requestCount >= MAX_REQUESTS) {
+            addMessage(`⚠️ Limite de ${MAX_REQUESTS} requêtes par jour atteinte. Réessaie demain !`, false);
+            return;
+        }
+        
+        addMessage(question, true);
+        questionArea.value = "";
+        questionArea.style.height = "auto";
+        
+        isLoading = true;
+        sendButton.disabled = true;
+        questionArea.disabled = true;
+        showTyping();
+        
+        try {
+            const answer = await askGemini(question);
+            removeTyping();
+            addMessage(answer, false);
+            incrementRequestCount();
+        } catch (error) {
+            removeTyping();
+            let friendlyMsg = `❌ Erreur : ${error.message}`;
+            addMessage(friendlyMsg, false);
+        } finally {
+            isLoading = false;
+            sendButton.disabled = false;
+            questionArea.disabled = false;
+            questionArea.focus();
+        }
+    }
+    
+    function autoResize() {
+        questionArea.style.height = 'auto';
+        questionArea.style.height = Math.min(100, questionArea.scrollHeight) + 'px';
+    }
+    
+    sendButton.addEventListener('click', sendQuestion);
+    questionArea.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendQuestion();
+        }
+    });
+    questionArea.addEventListener('input', autoResize);
+    
+    loadRequestCount();
+    questionArea.focus();
+</script>
+</body>
+</html>
